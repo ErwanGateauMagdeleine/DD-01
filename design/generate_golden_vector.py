@@ -36,6 +36,7 @@ def parse_param():
                         help="Audio file to use to test the delay")
     parser.add_argument('--out-file', type=str, default="design/audio_files/one-time-piano-processed.wav",
                             help="Audio file to use to test the delay")
+    parser.add_argument('--dry-wet', type=float, default=1, help="Dry/Wet mix ratio")
 
     return parser.parse_args()
 
@@ -50,7 +51,7 @@ if __name__== "__main__":
 
     out_signal = np.zeros(len(signal))
 
-    dut = Delay(sample_rate, args.time, args.feedback, 1, args.type)
+    dut = Delay(sample_rate, args.time, args.feedback, args.dry_wet, args.type)
 
     for i, sample in enumerate(signal):
             out_signal[i] = dut.process(sample)
