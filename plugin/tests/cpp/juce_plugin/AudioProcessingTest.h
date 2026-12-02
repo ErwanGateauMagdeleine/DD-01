@@ -28,7 +28,8 @@ TEST_CASE("Plugin compares with golden Vector", "[audio]")
 
     AudioPluginAudioProcessor processor;
     auto data = GENERATE(values<GoldenVectTestCase>({
-        {"/one-time-piano.wav", "/one-time-piano-processed-rev-dw-0-5.wav", delayType::REVERSED, 0.25f, 0.3f, 0.5}
+        {"/one-time-piano.wav", "/one-time-piano-processed-rev-dw-0-5.wav", delayType::REVERSED, 0.25f, 0.3f, 0.5f},
+        {"/one-time-piano.wav", "/one-time-piano-processed-rev-dw-0-3.wav", delayType::STRAIGHT, 0.65f, 0.6f, 0.3f}
     }));
 
     const std::string dir = AUDIO_DIR;
