@@ -2,8 +2,8 @@
 	path = plugin/JUCE
 	url = https://github.com/juce-framework/JUCE
 [submodule "plugin/tests/cpp/Catch2"]
-	path = plugin/tests/cpp/Catch2
+	path = plugin/tests/cpp/common/Catch2
 	url = https://github.com/catchorg/Catch2.git
 [submodule "plugin/tests/cpp/dr_libs"]
-	path = plugin/tests/cpp/dr_libs
+	path = plugin/tests/cpp/common/dr_libs
 	url = https://github.com/mackron/dr_libs.git

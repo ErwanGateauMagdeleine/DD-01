@@ -15,16 +15,13 @@
 #  along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 add_executable(dspTests 
-    main.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/CircularBufferTests.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/delayTests.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/testsCommonVars.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/wavIo.cpp)
+    main.cpp)
 
 target_compile_features(dspTests PRIVATE cxx_std_20)
 
 target_link_libraries(dspTests
     PRIVATE
+        test_common
         Catch2::Catch2WithMain
 )
 
@@ -34,8 +31,5 @@ target_include_directories(dspTests
 )
 
 set_property(TARGET dspTests PROPERTY COMPILE_WARNING_AS_ERROR ON)
-
-target_include_directories(dspTests SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../dr_libs)
-target_compile_definitions(dspTests PRIVATE AUDIO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/audio")
 
 add_test(NAME DSP_TESTS COMMAND dspTests)
