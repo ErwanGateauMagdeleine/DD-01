@@ -31,7 +31,7 @@ public:
 
     void prepare(double newSampleRate, int bufSz)
     {
-        size_t bufSzPow2 = nextPowerOfTwo(bufSz);
+        size_t bufSzPow2 = nextPowerOfTwo(static_cast<size_t>(bufSz));
         buffer.assign(bufSzPow2, 0);
         writePointer = 0;
         wrapingMask = static_cast<unsigned>(bufSzPow2) - 1;
@@ -85,7 +85,7 @@ private:
 
     size_t nextPowerOfTwo(size_t n)
     {
-        return pow(2, ceil(log(n) / log(2)));
+        return static_cast<size_t>(pow(2, ceil(log(n) / log(2))));
     }
 
     unsigned writePointer;

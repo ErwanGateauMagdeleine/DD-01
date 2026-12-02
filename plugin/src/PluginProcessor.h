@@ -18,6 +18,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "delay.h"
 
 class AudioPluginAudioProcessor : public juce::AudioProcessor,
                                   public juce::AudioProcessorValueTreeState::Listener
@@ -54,9 +55,21 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    juce::AudioProcessorValueTreeState parameters;
 
 private:
+    static constexpr float kMaxDelayTimeInS = 3.0f;
+    static constexpr int kMaxNumChannels = 2; /* At max, the plugin is stereo */
+
+    juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedDelayTime;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedDelayFeedback;
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedDryWet;
+
+    std::array<delay<float>, kMaxNumChannels> delays;
+
+    void updateDelaySmoothedParameters();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
 };

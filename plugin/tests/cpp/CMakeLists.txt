@@ -14,6 +14,6 @@
 #  You should have received a copy of the GNU General Public License
 #  along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-add_subdirectory(Catch2)
 add_subdirectory(dsp)
-add_subdirectory(dr_libs)
+add_subdirectory(common)
+add_subdirectory(juce_plugin)

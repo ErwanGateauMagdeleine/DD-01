@@ -28,7 +28,8 @@ AudioPluginAudioProcessor::AudioPluginAudioProcessor()
                       #endif
                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
                      #endif
-                       )
+                       ),
+       parameters(*this, nullptr, "parameters", createParameterLayout())
 {
 }
 
@@ -104,8 +105,26 @@ void AudioPluginAudioProcessor::changeProgramName (int index, const juce::String
 //==============================================================================
 void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
-    juce::ignoreUnused (samplesPerBlock);
-    juce::ignoreUnused(sampleRate);
+    juce::ignoreUnused(samplesPerBlock);
+
+    auto delayTime = parameters.getRawParameterValue("Delay Time")->load();
+    smoothedDelayTime.setCurrentAndTargetValue(delayTime);
+
+    auto delayFeedback = parameters.getRawParameterValue("Delay Feedback")->load();
+    smoothedDelayFeedback.setCurrentAndTargetValue(delayFeedback);
+
+    auto delayType = static_cast<delay<float>::delayType>(parameters.getRawParameterValue("Delay Type")->load());
+
+    for (auto& delay : delays)
+    {
+        delay.prepare(sampleRate, kMaxDelayTimeInS);
+        delay.setDelayTime(delayTime);
+        delay.setFeedback(delayFeedback);
+        delay.setDelayType(delayType);
+
+    }
+    auto dryWet = parameters.getRawParameterValue("Dry Wet")->load();
+    smoothedDryWet.setCurrentAndTargetValue(dryWet);
 }
 
 void AudioPluginAudioProcessor::releaseResources()
@@ -120,8 +139,7 @@ bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
     juce::ignoreUnused (layouts);
     return true;
   #else
-    // This is the place where you check if the layout is supported.
-    // In this template code we only support mono or stereo.
+    /* Only mono and stereo are supported */
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::mono()
      && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
         return false;
@@ -132,8 +150,32 @@ bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
         return false;
    #endif
 
+    if (layouts.getMainInputChannels() != layouts.getMainOutputChannels())
+        return false;
+
     return true;
   #endif
+}
+
+void AudioPluginAudioProcessor::updateDelaySmoothedParameters()
+{
+    if (smoothedDelayFeedback.isSmoothing())
+    {
+        auto feedback = smoothedDelayFeedback.getNextValue();
+        for (auto& delay : delays)
+        {
+            delay.setFeedback(feedback);
+        }
+    }
+
+    if (smoothedDelayTime.isSmoothing())
+    {
+        auto delayTime = smoothedDelayTime.getNextValue();
+        for (auto& delay : delays)
+        {
+            delay.setDelayTime(delayTime);
+        }
+    }
 }
 
 void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
@@ -142,18 +184,23 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     juce::ignoreUnused (midiMessages);
 
     juce::ScopedNoDenormals noDenormals;
-    auto totalNumInputChannels  = getTotalNumInputChannels();
-    auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    // In case we have more outputs than inputs, this code clears any output
-    // channels that didn't contain input data, (because these aren't
-    // guaranteed to be empty - they may contain garbage).
-    // This is here to avoid people getting screaming feedback
-    // when they first compile a plugin, but obviously you don't need to keep
-    // this code if your algorithm always overwrites all the output channels.
-    for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
-        buffer.clear (i, 0, buffer.getNumSamples());
+    /* Update parameters smoothed values target */
+    smoothedDelayTime.setTargetValue(parameters.getRawParameterValue("Delay Time")->load());
+    smoothedDelayFeedback.setTargetValue(parameters.getRawParameterValue("Delay Feedback")->load());
+    smoothedDryWet.setTargetValue(parameters.getRawParameterValue("Dry Wet")->load());
 
+    for (int i = 0; i < buffer.getNumSamples(); i++)
+    {
+        updateDelaySmoothedParameters();
+        auto dryWet = smoothedDryWet.getNextValue();
+
+        for (int chan = 0; chan < buffer.getNumChannels(); chan++)
+        {
+            auto inSample = buffer.getWritePointer(chan)[i];
+            buffer.setSample(chan, i, (1 - dryWet) * inSample + dryWet * delays[static_cast<size_t>(chan)].process(inSample));
+        }
+    }
 }
 
 //==============================================================================
@@ -190,6 +237,33 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 juce::AudioProcessorValueTreeState::ParameterLayout AudioPluginAudioProcessor::createParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
+
+    juce::NormalisableRange<float> feedbackRange(0.0f, 1.0f);
+    feedbackRange.setSkewForCentre(0.5f);
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>("Delay Time",
+                                                           "Delay Time",
+                                                           juce::NormalisableRange<float>(0.001f, kMaxDelayTimeInS),
+                                                           0.5f
+                                                          ));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>("Delay Feedback",
+                                                           "Delay Feedback",
+                                                           feedbackRange,
+                                                           0.0f
+                                                          ));
+
+    layout.add(std::make_unique<juce::AudioParameterChoice>("Delay Type",
+                                                            "Delay Type",
+                                                            juce::StringArray{"STR", "HALF-REV", "REV"},
+                                                            0
+                                                           ));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>("Dry Wet",
+                                                           "Dry Wet",
+                                                           juce::NormalisableRange<float>(0.0f, 1.0f),
+                                                           0.5f
+                                                          ));
 
     return layout;
 }

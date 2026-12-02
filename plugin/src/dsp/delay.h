@@ -101,6 +101,7 @@ public:
                 return halfRev;
             case delayType::REVERSED:
                 return pureRevSum;
+            case delayType::STRAIGHT:
             default:
                 return y_straight;
         }

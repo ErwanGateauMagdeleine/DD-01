@@ -48,18 +48,16 @@ target_compile_features("${PROJECT_NAME}" PRIVATE cxx_std_20)
 juce_generate_juce_header("${PROJECT_NAME}")
 
 set(SourceFiles
-    PluginEditor.h
-    PluginProcessor.h
     PluginEditor.cpp
     PluginProcessor.cpp
-    gui/customLookAndFeel.h
     gui/customLookAndFeel.cpp
-    gui/customRotarySlider.h
-    gui/customRotarySlider.cpp
-    gui/colourScheme.h
-    dsp/circularBuffer.h)
+    gui/customRotarySlider.cpp)
 
 target_sources("${PROJECT_NAME}" PRIVATE ${SourceFiles})
+
+target_include_directories("${PROJECT_NAME}" PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/)
+target_include_directories("${PROJECT_NAME}" PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dsp)
+target_include_directories("${PROJECT_NAME}" PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui)
 
 set_target_properties("${PROJECT_NAME}" PROPERTIES FOLDER "")
 
