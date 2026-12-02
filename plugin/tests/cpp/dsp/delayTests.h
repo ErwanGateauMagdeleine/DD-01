@@ -20,7 +20,6 @@
 #include "testsCommonVars.h"
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include "wavIo.h"
-#include <string.h>
 
 TEST_CASE("Straigth delay feedback works properly")
 {
@@ -114,23 +113,13 @@ TEST_CASE("Reversed delay phase increment is the inverse of the delay time")
     REQUIRE_THAT(phaseInc, Catch::Matchers::WithinRel(expected));
 }
 
-
-struct GoldenVectTestCase
-{
-    std::string inFile;
-    std::string outFile;
-    delay<float>::delayType delayType;
-    float feedback;
-    float delayTime;
-};
-
 TEST_CASE("Test the delay with a golden vector")
 {
     auto dut = delay<float>();
 
     auto data = GENERATE(values<GoldenVectTestCase>({
-        {"/one-time-piano.wav", "/one-time-piano-processed-rev.wav", delay<float>::delayType::REVERSED, 0.25f, 0.3f},
-        {"/one-time-piano.wav", "/one-time-piano-processed-half-rev.wav", delay<float>::delayType::HALF_REVERSED, 0.25f, 0.3f}
+        {"/one-time-piano.wav", "/one-time-piano-processed-rev.wav", delayType::REVERSED, 0.25f, 0.3f, 0.0},
+        {"/one-time-piano.wav", "/one-time-piano-processed-half-rev.wav", delayType::HALF_REVERSED, 0.25f, 0.3f, 0.0}
     }));
 
     const std::string dir = AUDIO_DIR;
@@ -143,7 +132,7 @@ TEST_CASE("Test the delay with a golden vector")
     REQUIRE(expectedOut.getNumFrames() >= inSignal.getNumFrames());
 
     dut.prepare(test::kSampleRate, test::kMaxDelayTime);
-    dut.setDelayType(data.delayType);
+    dut.setDelayType(static_cast<delay<float>::delayType>(data.delayType));
     dut.setFeedback(data.feedback);
     dut.setDelayTime(data.delayTime);
 

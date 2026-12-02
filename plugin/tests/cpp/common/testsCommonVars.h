@@ -24,3 +24,20 @@ namespace test
    constexpr float kMaxDelayTime = 3.0f;
    constexpr float kTestTimeSeconds = 4 * kMaxDelayTime;
 }
+
+enum delayType
+{
+    STRAIGHT,
+    HALF_REVERSED,
+    REVERSED
+};
+
+struct GoldenVectTestCase
+{
+    std::string inFile;
+    std::string outFile;
+    delayType delayType;
+    float feedback;
+    float delayTime;
+    float dryWet;
+};

@@ -16,3 +16,4 @@
 
 add_subdirectory(dsp)
 add_subdirectory(common)
+add_subdirectory(juce_plugin)
